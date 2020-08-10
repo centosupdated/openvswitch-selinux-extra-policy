@@ -1,0 +1,24 @@
+From ac7d48c826165a679421ab8a74792ce4561d3588 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=A9dric=20Jeanneret?= <cjeanner@redhat.com>
+Date: Tue, 29 Jan 2019 15:09:00 +0100
+Subject: [PATCH 2/2] Add missing type
+
+---
+ openvswitch-custom.te | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index 9cc3f75..bb1dc4f 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -7,6 +7,7 @@ require {
+         type openvswitch_var_run_t;
+ 
+         type container_t;
++        type container_file_t;
+         type container_var_run_t;
+         type ifconfig_exec_t;
+         type hostname_exec_t;
+-- 
+2.19.1
+

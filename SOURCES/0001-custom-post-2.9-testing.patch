@@ -1,0 +1,37 @@
+From 029cadff919c8ccdcd4e267f943713a7bd93986f Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Tue, 28 Aug 2018 10:19:23 -0400
+Subject: [PATCH] custom: post 2.9 testing
+
+The following AVC is reported with the latest dpdk and libvirt:
+
+   type=AVC msg=audit(1534966872.195:290): avc:  denied  { map } for  pid=39410
+   comm=ovs-vswitchd
+   path=2F6465762F6875676570616765732F6C6962766972742F71656D752F332D6D712D7668752D74756E
+   6E656C2F71656D755F6261636B5F6D656D2E5F6F626A656374735F72616D2D6E6F6465302E775A7868313
+   5202864656C6574656429 dev=hugetlbfs ino=1986525
+   scontext=system_u:system_r:openvswitch_t:s0
+   tcontext=system_u:object_r:svirt_image_t:s0 tclass=file permissive=0
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+Reported-by: Jean Hsiao <jhsiao@redhat.com>
+---
+ openvswitch-custom.te | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index 21fa07f..e6d0383 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -52,7 +52,7 @@ allow openvswitch_t hugetlbfs_t:dir { write remove_name add_name lock read };
+ allow openvswitch_t hugetlbfs_t:file { create unlink map };
+ allow openvswitch_t kernel_t:unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ allow openvswitch_t self:tun_socket { relabelfrom relabelto create };
+-allow openvswitch_t svirt_image_t:file { getattr read write };
++allow openvswitch_t svirt_image_t:file { getattr read write map };
+ allow openvswitch_t svirt_tmpfs_t:file { read write };
+ allow openvswitch_t svirt_tmpfs_t:sock_file { read write append getattr open };
+ allow openvswitch_t svirt_t:unix_stream_socket { connectto read write getattr sendto recvfrom setopt };
+-- 
+2.14.3
+

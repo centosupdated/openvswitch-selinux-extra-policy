@@ -1,0 +1,27 @@
+From: Timothy Redaelli <tredaelli@redhat.com>
+Subject: [PATCH] Allow fowner/fsetid
+
+---
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index dc79e8a..ca9f06c 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -37,7 +37,7 @@ require {
+         type vfio_device_t;
+         type zero_device_t;
+ 
+-        class capability { dac_override audit_write net_raw net_broadcast };
++        class capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+         class chr_file { write getattr read open ioctl map };
+         class dir { ioctl write remove_name add_name lock read getattr search open };
+         class fd { use };
+@@ -70,7 +70,7 @@ domain_entry_file(openvswitch_load_module_t, openvswitch_load_module_exec_t);
+ domtrans_pattern(openvswitch_t, openvswitch_load_module_exec_t, openvswitch_load_module_t);
+ 
+ #============= openvswitch_t ==============
+-allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast };
++allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+ allow openvswitch_t self:netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+ allow openvswitch_t self:netlink_rdma_socket { setopt bind create };
+---

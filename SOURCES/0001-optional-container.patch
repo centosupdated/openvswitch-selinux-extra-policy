@@ -1,0 +1,44 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] Make container support optional
+
+The container support shouldn't always be included.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-06-14 09:15:19.918905482 -0400
++++ b/openvswitch-custom.te	2019-06-14 09:17:11.789780797 -0400
+@@ -9,9 +9,6 @@ require {
+         type openvswitch_tmp_t;
+         type openvswitch_var_run_t;
+ 
+-        type container_t;
+-        type container_file_t;
+-        type container_var_run_t;
+         type ifconfig_exec_t;
+         type hostname_exec_t;
+         type tun_tap_device_t;
+@@ -85,9 +82,15 @@ allow openvswitch_t svirt_t:unix_stream_
+ allow openvswitch_t vfio_device_t:chr_file { read write open ioctl getattr };
+ allow openvswitch_t zero_device_t:chr_file { read open getattr map };
+ 
+-allow openvswitch_t container_var_run_t:dir write;
+-
+-openvswitch_stream_connect(container_t);
+-
+-manage_files_pattern(openvswitch_t, container_file_t, container_file_t);
+-manage_sock_files_pattern(openvswitch_t, container_file_t, container_file_t);
++optional {
++         require {
++                 type container_t;
++                 type container_file_t;
++                 type container_var_run_t;
++         }
++
++         allow openvswitch_t container_var_run_t:dir write;
++         openvswitch_stream_connect(container_t);
++         manage_files_pattern(openvswitch_t, container_file_t, container_file_t);
++         manage_sock_files_pattern(openvswitch_t, container_file_t, container_file_t);
++}
+---

@@ -1,0 +1,48 @@
+From cb18a62c28d8e5d69928cec7e9d3b298994f8ca1 Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Wed, 6 Feb 2019 10:42:56 -0500
+Subject: [PATCH] Fix the container context change
+
+A recent change caused the package to fail building.  This patch makes
+it so that the build will succeed again.
+
+Fixes: 8fd5128aa31e ("Allow openvswitch to manage its files/sockets in a container context")
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index bb1dc4f..9ecc0c8 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -23,15 +23,15 @@ require {
+ 
+         class capability { dac_override audit_write net_raw net_broadcast };
+         class chr_file { write getattr read open ioctl map };
+-        class dir { write remove_name add_name lock read getattr search open };
+-        class file { write getattr read open execute execute_no_trans create unlink map };
++        class dir { ioctl write remove_name add_name lock read getattr search open };
++        class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map };
+         class lnk_file { getattr read };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+         class unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
+-        class sock_file { read write append getattr open };
++        class sock_file { create setattr rename link unlink ioctl lock append read write append getattr open };
+         class tun_socket { relabelfrom relabelto create };
+ }
+ 
+@@ -67,5 +67,5 @@ allow openvswitch_t container_var_run_t:dir write;
+ 
+ openvswitch_stream_connect(container_t);
+ 
+-manage_files_pattern(openvswitch_t, container_file_t, container_file_t)
+-manage_sock_files_pattern(openvswitch_t, container_file_t, container_file_t)
++manage_files_pattern(openvswitch_t, container_file_t, container_file_t);
++manage_sock_files_pattern(openvswitch_t, container_file_t, container_file_t);
+-- 
+2.19.1
+

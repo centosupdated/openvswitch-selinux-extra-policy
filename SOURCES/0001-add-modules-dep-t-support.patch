@@ -1,0 +1,27 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] add modules_dep_t support
+
+Needed for kmod to parse the dependencies files.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-07-24 10:34:55.453344523 -0400
++++ b/openvswitch-custom.te	2019-07-24 10:36:27.452208690 -0400
+@@ -17,6 +17,7 @@ require {
+         type kernel_t;
+         type hostname_exec_t;
+         type modules_conf_t;
++        type modules_dep_t;
+         type modules_object_t;
+         type passwd_file_t;
+         type plymouth_exec_t;
+@@ -110,6 +111,7 @@ allow openvswitch_load_module_t insmod_e
+ allow openvswitch_load_module_t kernel_t:system module_request;
+ allow openvswitch_load_module_t modules_conf_t:dir { getattr open read search };
+ allow openvswitch_load_module_t modules_conf_t:file { getattr open read };
++allow openvswitch_load_module_t modules_dep_t:file { getattr map open read };
+ allow openvswitch_load_module_t modules_object_t:file { map getattr open read };
+ allow openvswitch_load_module_t modules_object_t:dir { getattr open read search };
+ allow openvswitch_load_module_t openvswitch_load_module_exec_t:file { entrypoint };
+---

@@ -1,0 +1,114 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] fix the kmod-ctl transition domain
+
+During the backport for bug 1706768, a patchfile was missed.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-06-14 09:17:11.789780797 -0400
++++ b/openvswitch-custom.te	2019-06-14 10:52:36.112276448 -0400
+@@ -9,12 +9,27 @@ require {
+         type openvswitch_tmp_t;
+         type openvswitch_var_run_t;
+ 
++        type bin_t;
+         type ifconfig_exec_t;
++        type init_t;
++        type init_var_run_t;
++        type insmod_exec_t;
++        type kernel_t;
+         type hostname_exec_t;
++        type modules_conf_t;
++        type modules_object_t;
++        type passwd_file_t;
++        type plymouth_exec_t;
++        type proc_t;
++        type shell_exec_t;
++        type sssd_t;
++        type sssd_public_t;
++        type sssd_var_lib_t;
++        type sysfs_t;
++        type systemd_unit_file_t;
+         type tun_tap_device_t;
+ 
+         type hugetlbfs_t;
+-        type kernel_t;
+         type svirt_t;
+         type svirt_image_t;
+         type svirt_tmpfs_t;
+@@ -28,16 +43,17 @@ require {
+         class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map entrypoint lock ioctl };
+         class fifo_file { getattr read write append ioctl lock open };
+         class filesystem getattr;
+-        class lnk_file { getattr read };
++        class lnk_file { getattr read open };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+         class netlink_rdma_socket { setopt bind create };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+         class process { sigchld signull transition noatsecure siginh rlimitinh };
+-        class unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
++        class unix_stream_socket { ioctl write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
+         class sock_file { create setattr rename link unlink ioctl lock append read write append getattr open };
++        class system { module_load module_request };
+         class tun_socket { relabelfrom relabelto create };
+ }
+ 
+@@ -63,7 +79,7 @@ allow openvswitch_t self:packet_socket c
+ allow openvswitch_t hostname_exec_t:file { read getattr open execute execute_no_trans };
+ allow openvswitch_t ifconfig_exec_t:file { read getattr open execute execute_no_trans };
+ 
+-allow openvswitch_t openvswitch_rw_t:dir { write remove_name add_name lock read };
++allow openvswitch_t openvswitch_rw_t:dir { write remove_name add_name lock read getattr open search };
+ allow openvswitch_t openvswitch_rw_t:file { write getattr read open execute execute_no_trans create unlink };
+ allow openvswitch_t openvswitch_tmp_t:file { execute execute_no_trans };
+ allow openvswitch_t openvswitch_tmp_t:unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+@@ -82,6 +98,43 @@ allow openvswitch_t svirt_t:unix_stream_
+ allow openvswitch_t vfio_device_t:chr_file { read write open ioctl getattr };
+ allow openvswitch_t zero_device_t:chr_file { read open getattr map };
+ 
++ #============= Transition allows =============
++type_transition openvswitch_t openvswitch_load_module_exec_t:process openvswitch_load_module_t;
++allow openvswitch_t openvswitch_load_module_exec_t:file { execute read open getattr };
++allow openvswitch_t openvswitch_load_module_t:process transition;
++
++allow openvswitch_load_module_t bin_t:file { execute execute_no_trans map };
++allow openvswitch_load_module_t init_t:unix_stream_socket { getattr ioctl read write };
++allow openvswitch_load_module_t init_var_run_t:dir { getattr read open search };
++allow openvswitch_load_module_t insmod_exec_t:file { execute execute_no_trans getattr map open read };
++allow openvswitch_load_module_t kernel_t:system module_request;
++allow openvswitch_load_module_t modules_conf_t:dir { getattr open read search };
++allow openvswitch_load_module_t modules_conf_t:file { getattr open read };
++allow openvswitch_load_module_t modules_object_t:file { map getattr open read };
++allow openvswitch_load_module_t modules_object_t:dir { getattr open read search };
++allow openvswitch_load_module_t openvswitch_load_module_exec_t:file { entrypoint };
++allow openvswitch_load_module_t passwd_file_t:file { getattr open read };
++allow openvswitch_load_module_t plymouth_exec_t:file { getattr read open execute execute_no_trans map };
++allow openvswitch_load_module_t proc_t:file { getattr open read };
++allow openvswitch_load_module_t self:system { module_load module_request };
++allow openvswitch_load_module_t self:process { siginh noatsecure rlimitinh siginh };
++allow openvswitch_load_module_t shell_exec_t:file { map execute read open getattr };
++allow openvswitch_load_module_t sssd_public_t:dir { getattr open read search };
++allow openvswitch_load_module_t sssd_public_t:file { getattr map open read };
++allow openvswitch_load_module_t sssd_t:unix_stream_socket connectto;
++allow openvswitch_load_module_t sssd_var_lib_t:dir { getattr open read search };
++allow openvswitch_load_module_t sssd_var_lib_t:sock_file write;
++allow openvswitch_load_module_t sysfs_t:dir { getattr open read search };
++allow openvswitch_load_module_t sysfs_t:file { open read };
++allow openvswitch_load_module_t sysfs_t:lnk_file { read open };
++allow openvswitch_load_module_t systemd_unit_file_t:dir getattr;
++
++# no need to grant search permissions for this - and no need to emit
++# an error, either.
++dontaudit openvswitch_load_module_t openvswitch_var_run_t:dir { search };
++
++kernel_load_module(openvswitch_load_module_t);
++
+ optional {
+          require {
+                  type container_t;
+---

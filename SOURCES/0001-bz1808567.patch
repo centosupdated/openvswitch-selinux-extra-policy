@@ -1,0 +1,24 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] Fix for bz1808567
+Date: Fri 28 Feb 2020 03:25:28
+
+Fixes bz1808567 to allow openvswitch_t domain access to file/dir
+permissions for container_var_run_t domain.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+--- a/openvswitch-custom.te	2020-02-28 15:22:19.737664002 -0500
++++ b/openvswitch-custom.te	2020-02-28 15:24:18.523938025 -0500
+@@ -144,7 +144,9 @@ optional {
+                  type container_var_run_t;
+          }
+ 
+-         allow openvswitch_t container_var_run_t:dir write;
++         allow openvswitch_t container_var_run_t:dir { getattr read open search write remove_name add_name lock };
++         allow openvswitch_t container_var_run_t:file { map open read write getattr create unlink };
++
+          openvswitch_stream_connect(container_t);
+          manage_files_pattern(openvswitch_t, container_file_t, container_file_t);
+          manage_sock_files_pattern(openvswitch_t, container_file_t, container_file_t);
+---
