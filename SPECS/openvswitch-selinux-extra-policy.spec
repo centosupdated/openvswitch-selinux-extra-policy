@@ -22,7 +22,7 @@ Source0: http://aconole.bytheb.org/files/openvswitch-selinux-policy.tar.gz
 
 License: ASL 2.0
 BuildArch: noarch
-Release: 22%{?dist}
+Release: 28%{?dist}
 
 BuildRequires: autoconf automake libtool
 BuildRequires: systemd-units openssl openssl-devel
@@ -57,6 +57,8 @@ Patch90: 0001-Allow-fowner-fsetid.patch
 Patch100: 0001-bz1808567.patch
 Patch101: 0001-netlink_rdma_socket-fix-permissions.patch
 Patch102: 0001-capability-dont-audit-sys_admin.patch
+Patch110: 0001-rhcos-spc-and-file-updates.patch
+Patch120: 0001-ipsec_conf.patch
 
 %description
 Tailored Open vSwitch SELinux policy for distribution
@@ -104,6 +106,25 @@ fi
 %attr(0644,root,root) %{_datadir}/selinux/packages/%{modulename}.pp
 
 %changelog
+* Wed Jan 27 2021 Aaron Conole <aconole@redhat.com> - 1.0-28
+- Revert perf_event workaround (#1906278)
+
+* Tue Jan 19 2021 Aaron Conole <aconole@redhat.com> - 1.0-27
+- Include a workaround for the perf_event change (#1906278)
+
+* Fri Jan 15 2021 Aaron Conole <aconole@redhat.com> - 1.0-26
+- Update to include CA based ipsec use cases (#1906278)
+
+* Thu Jan 14 2021 Aaron Conole <aconole@redhat.com> - 1.0-25
+- Update to include additional ipsec use cases (#1906278)
+
+* Tue Jan 12 2021 Aaron Conole <aconole@redhat.com> - 1.0-24
+- Allow openvswitch to work in conjunction with the ipsec
+  monitoring daemon (#1906278)
+
+* Wed Mar 25 2020 Aaron Conole <aconole@redhat.com> - 1.0-23
+- Additional rhcos fixes (#1817511)
+
 * Tue Mar 03 2020 Aaron Conole <aconole@redhat.com> - 1.0-22
 - Don't audit sys_admin capability (#1800651)
 
