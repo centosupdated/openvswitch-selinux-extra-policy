@@ -1,0 +1,71 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] ipsec.conf support
+
+This allows the ovs monitor process to watch the
+ipsec config files.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+
+--- a/openvswitch-custom.te	2021-01-12 10:06:33.596721408 -0500
++++ b/openvswitch-custom.te	2021-01-12 16:51:42.305461797 -0500
+@@ -10,11 +10,21 @@
+         type openvswitch_var_run_t;
+ 
+         type bin_t;
++        type etc_t;
+         type ifconfig_exec_t;
++        type ipsec_t;
++        type ipsec_conf_file_t;
++        type ipsec_exec_t;
++        type ipsec_key_file_t;
++        type ipsec_mgmt_exec_t;
++        type ipsec_mgmt_unit_file_t;
++        type ipsec_var_run_t;
+         type init_t;
+         type init_var_run_t;
+         type insmod_exec_t;
+         type kernel_t;
++        type ldconfig_exec_t;
++        type systemd_systemctl_exec_t;
+         type hostname_exec_t;
+         type modules_conf_t;
+         type modules_dep_t;
+@@ -53,6 +63,7 @@
+         class process { sigchld signull transition noatsecure siginh rlimitinh };
+         class unix_stream_socket { ioctl write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
++        class service { start status };
+         class sock_file { create setattr rename link unlink ioctl lock read write append getattr open };
+         class system { module_load module_request };
+         class tun_socket { relabelfrom relabelto create };
+@@ -100,6 +110,27 @@
+ allow openvswitch_t vfio_device_t:chr_file { read write open ioctl getattr };
+ allow openvswitch_t zero_device_t:chr_file { read open getattr map };
+ 
++#============= openvswitch_t ==============
++allow openvswitch_t etc_t:dir { write };
++allow openvswitch_t ifconfig_exec_t:file map;
++allow openvswitch_t init_t:file { getattr open read };
++allow openvswitch_t init_t:lnk_file read;
++allow openvswitch_t init_t:unix_stream_socket connectto;
++allow openvswitch_t ipsec_t:unix_stream_socket connectto;
++allow openvswitch_t ipsec_conf_file_t:file { getattr ioctl open read write };
++allow openvswitch_t ipsec_exec_t:file { execute execute_no_trans map open read };
++allow openvswitch_t ipsec_key_file_t:dir { search add_name remove_name write };
++allow openvswitch_t ipsec_key_file_t:file { create getattr setattr ioctl lock open read write unlink };
++allow openvswitch_t ipsec_mgmt_exec_t:file { execute execute_no_trans getattr ioctl open read };
++allow openvswitch_t ipsec_mgmt_unit_file_t:service { start status };
++allow openvswitch_t ipsec_var_run_t:sock_file { read write };
++allow openvswitch_t ldconfig_exec_t:file execute;
++allow openvswitch_t ldconfig_exec_t:file map;
++allow openvswitch_t ldconfig_exec_t:file { execute execute_no_trans open read };
++allow openvswitch_t systemd_systemctl_exec_t:file map;
++allow openvswitch_t systemd_systemctl_exec_t:file { execute execute_no_trans getattr open read };
++
++
+  #============= Transition allows =============
+ type_transition openvswitch_t openvswitch_load_module_exec_t:process openvswitch_load_module_t;
+ allow openvswitch_t openvswitch_load_module_exec_t:file { execute read open getattr };

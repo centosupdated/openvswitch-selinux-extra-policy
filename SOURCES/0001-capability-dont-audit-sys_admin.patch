@@ -1,0 +1,31 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] capability: don't audit sys_admin
+
+The sys_admin capability audit message gets tripped when using nfp
+NICs, but they don't seem to require this capability to function.
+Suppress the capability.  If it turns out that they aren't required,
+we can allow it later.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2020-03-03 09:40:54.017785131 -0500
++++ b/openvswitch-custom.te	2020-03-03 09:42:11.152410202 -0500
+@@ -37,7 +37,7 @@ require {
+         type vfio_device_t;
+         type zero_device_t;
+ 
+-        class capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
++        class capability { dac_override audit_write net_raw net_broadcast fowner fsetid sys_admin };
+         class chr_file { write getattr read open ioctl map };
+         class dir { ioctl write remove_name add_name lock read getattr search open };
+         class fd { use };
+@@ -70,6 +70,7 @@ domain_entry_file(openvswitch_load_modul
+ domtrans_pattern(openvswitch_t, openvswitch_load_module_exec_t, openvswitch_load_module_t);
+ 
+ #============= openvswitch_t ==============
++dontaudit openvswitch_t self:capability { sys_admin };
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+ allow openvswitch_t self:netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+---

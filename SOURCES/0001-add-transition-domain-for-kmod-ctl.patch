@@ -1,0 +1,86 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] add transition domain for kmod-ctl
+
+This commit adds the transition domain from upstream.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+
+---
+
+diff -upr a/.gitignore b/.gitignore
+--- a/.gitignore	2019-06-13 11:08:19.757283739 -0400
++++ b/.gitignore	2019-06-13 11:09:03.329761291 -0400
+@@ -1,6 +1,5 @@
+ *~
+ *.pp
+-*.fc
+ *.if
+ tmp/
+ rpm/
+diff -upr a/Makefile b/Makefile
+--- a/Makefile	2019-06-13 11:08:19.757283739 -0400
++++ b/Makefile	2019-06-13 11:10:19.658584800 -0400
+@@ -26,7 +26,7 @@ rpm: dist
+                 -ba $(CURDIR)/openvswitch-selinux-extra-policy.spec
+ 
+ clean:
+-	${RM_RF} tmp rpm openvswitch-custom.fc openvswitch-custom.if openvswitch-custom.pp openvswitch-selinux-policy.tar.gz *~
++	${RM_RF} tmp rpm openvswitch-custom.if openvswitch-custom.pp openvswitch-selinux-policy.tar.gz *~
+ 
+-openvswitch-custom.pp: openvswitch-custom.te
++openvswitch-custom.pp: openvswitch-custom.te openvswitch-custom.fc
+ 	$(MAKE) -f /usr/share/selinux/devel/Makefile
+diff -upr a/openvswitch-custom.fc b/openvswitch-custom.fc
+--- a/openvswitch-custom.fc	2019-06-13 11:08:19.757283739 -0400
++++ b/openvswitch-custom.fc	2019-06-13 11:10:36.570767266 -0400
+@@ -0,0 +1 @@
++/usr/share/openvswitch/scripts/ovs-kmod-ctl -- gen_context(system_u:object_r:openvswitch_load_module_exec_t,s0)
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-06-13 11:08:19.757283739 -0400
++++ b/openvswitch-custom.te	2019-06-13 11:12:50.964164722 -0400
+@@ -1,6 +1,9 @@
+ module openvswitch-custom 1.0.1;
+ 
+ require {
++        role system_r;
++        role object_r;
++
+         type openvswitch_t;
+         type openvswitch_rw_t;
+         type openvswitch_tmp_t;
+@@ -24,19 +27,34 @@ require {
+         class capability { dac_override audit_write net_raw net_broadcast };
+         class chr_file { write getattr read open ioctl map };
+         class dir { ioctl write remove_name add_name lock read getattr search open };
+-        class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map };
++        class fd { use };
++        class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map entrypoint lock ioctl };
++        class fifo_file { getattr read write append ioctl lock open };
++        class filesystem getattr;
+         class lnk_file { getattr read };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+         class netlink_rdma_socket { setopt bind create };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
++        class process { sigchld signull transition noatsecure siginh rlimitinh };
+         class unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
+         class sock_file { create setattr rename link unlink ioctl lock append read write append getattr open };
+         class tun_socket { relabelfrom relabelto create };
+ }
+ 
++#============= Set up the transition domain =============
++type openvswitch_load_module_exec_t;
++type openvswitch_load_module_t;
++
++domain_type(openvswitch_load_module_exec_t);
++domain_type(openvswitch_load_module_t);
++role object_r types openvswitch_load_module_exec_t;
++role system_r types openvswitch_load_module_t;
++domain_entry_file(openvswitch_load_module_t, openvswitch_load_module_exec_t);
++domtrans_pattern(openvswitch_t, openvswitch_load_module_exec_t, openvswitch_load_module_t);
++
+ #============= openvswitch_t ==============
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };

@@ -1,0 +1,48 @@
+From cf35e531d30636a1ee188e7616f51d2b7b1be5c7 Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Tue, 29 May 2018 10:00:36 -0400
+Subject: [PATCH] enable mlx5
+
+The Mellanox CX-5 requires both Packet Socket and NET_RAW capability, which
+usually isn't the case for Open vSwitch.  This change adds these to the
+ovs domain.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index 54b027c..3019f86 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -17,12 +17,13 @@ require {
+         type svirt_tmpfs_t;
+         type vfio_device_t;
+ 
+-        class capability { dac_override audit_write };
++        class capability { dac_override audit_write net_raw };
+         class chr_file { write getattr read open ioctl };
+         class dir { write remove_name add_name lock read };
+         class file { write getattr read open execute execute_no_trans create unlink };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_socket { setopt getopt create connect getattr write read };
++        class packet_socket create_socket_perms;
+         class unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
+         class sock_file { read write append getattr open };
+@@ -30,9 +31,10 @@ require {
+ }
+ 
+ #============= openvswitch_t ==============
+-allow openvswitch_t self:capability { dac_override audit_write };
++allow openvswitch_t self:capability { dac_override audit_write net_raw };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+ allow openvswitch_t self:netlink_socket { setopt getopt create connect getattr write read };
++allow openvswitch_t self:packet_socket create_socket_perms;
+ 
+ allow openvswitch_t hostname_exec_t:file { read getattr open execute execute_no_trans };
+ allow openvswitch_t ifconfig_exec_t:file { read getattr open execute execute_no_trans };
+-- 
+2.14.3
+

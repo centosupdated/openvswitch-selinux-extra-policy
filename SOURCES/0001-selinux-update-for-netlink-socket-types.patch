@@ -1,0 +1,38 @@
+From 9c5ceef932ea9e07a82b8b72ba9aceb75b0c1659 Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Mon, 15 Apr 2019 14:29:06 -0400
+Subject: [PATCH] selinux: update for netlink socket types
+
+These are used for interfacing with conntrack, as well as by some
+DPDK PMDs
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+Acked-by: Ansis Atteka <aatteka@ovn.org>
+---
+ openvswitch-custom.te | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff -ur a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-04-15 14:41:22.592536111 -0400
++++ b/openvswitch-custom.te	2019-04-15 14:43:13.876658906 -0400
+@@ -27,6 +27,8 @@
+         class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map };
+         class lnk_file { getattr read };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
++        class netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
++        class netlink_rdma_socket { setopt bind create };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+         class unix_stream_socket { write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+@@ -38,6 +40,8 @@
+ #============= openvswitch_t ==============
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
++allow openvswitch_t self:netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
++allow openvswitch_t self:netlink_rdma_socket { setopt bind create };
+ allow openvswitch_t self:netlink_socket { setopt getopt create connect getattr write read };
+ allow openvswitch_t self:packet_socket create_socket_perms;
+ 
+-- 
+2.19.1
+

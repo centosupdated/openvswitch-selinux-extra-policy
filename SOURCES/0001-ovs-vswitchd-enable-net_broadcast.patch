@@ -1,0 +1,38 @@
+From 0974c5f8fdc8dd221994da5d49066b521b068ffc Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Mon, 4 Jun 2018 09:14:33 -0400
+Subject: [PATCH] ovs-vswitchd: enable net_broadcast
+
+The net_broadcast capability is retained by ovs-vswitchd, so this
+should be enabled by the selinux policy.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index 3019f86..6f04118 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -17,7 +17,7 @@ require {
+         type svirt_tmpfs_t;
+         type vfio_device_t;
+ 
+-        class capability { dac_override audit_write net_raw };
++        class capability { dac_override audit_write net_raw net_broadcast };
+         class chr_file { write getattr read open ioctl };
+         class dir { write remove_name add_name lock read };
+         class file { write getattr read open execute execute_no_trans create unlink };
+@@ -31,7 +31,7 @@ require {
+ }
+ 
+ #============= openvswitch_t ==============
+-allow openvswitch_t self:capability { dac_override audit_write net_raw };
++allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+ allow openvswitch_t self:netlink_socket { setopt getopt create connect getattr write read };
+ allow openvswitch_t self:packet_socket create_socket_perms;
+-- 
+2.14.3
+

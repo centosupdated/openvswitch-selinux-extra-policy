@@ -1,0 +1,32 @@
+From 79a1df8cdce3e258a09ba5fe265cbaa30ae7e94c Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Tue, 18 May 2021 11:31:55 -0400
+Subject: [PATCH] file: insert watch into class for macro
+
+The container related permissions macros have been updated
+to also insert 'watch' and 'watch_reads' permissions, but the
+corresponding requirements have not been added, causing a
+breakage.  We could fix this by waiting for the associated
+component to update and correct the issue, but it isn't clear
+when that might happen.
+
+For now, we insert the missing declarations, and when this isn't
+needed any longer, we can remove it.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te | 2 +-
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2021-05-18 11:20:33.122720610 -0400
++++ b/openvswitch-custom.te	2021-05-18 11:20:57.221737013 -0400
+@@ -51,7 +51,7 @@ require {
+         class chr_file { write getattr read open ioctl map };
+         class dir { ioctl write remove_name add_name lock read getattr search open };
+         class fd { use };
+-        class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map entrypoint lock ioctl };
++        class file { setattr append rename link ioctl lock write getattr read open execute execute_no_trans create unlink map entrypoint lock ioctl watch watch_reads };
+         class fifo_file { getattr read write append ioctl lock open };
+         class filesystem getattr;
+         class lnk_file { getattr read open };
+---

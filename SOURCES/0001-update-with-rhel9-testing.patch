@@ -1,0 +1,44 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] policy: Update after rhel9 install testing
+
+Uncovered with some attempts to install the RPM.  It is 'successful'
+but doesn't result in an installed selinux module as verified with
+  semodule --list
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te |   14 +++++++++-----
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2021-06-21 13:59:50.811395225 -0400
++++ b/openvswitch-custom.te	2021-06-21 14:55:03.876663926 -0400
+@@ -55,9 +55,10 @@ require {
+         class fifo_file { getattr read write append ioctl lock open };
+         class filesystem getattr;
+         class lnk_file { getattr read open };
+-        class netlink_audit_socket { create nlmsg_relay audit_write read write };
+-        class netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+-        class netlink_rdma_socket { setopt bind create getattr nlmsg_relay audit_write read write connect getopt setopt };
++        class lockdown { integrity };
++        class netlink_audit_socket { create read write };
++        class netlink_netfilter_socket { create read write connect getopt setopt getattr };
++        class netlink_rdma_socket { setopt bind create getattr  read write connect getopt setopt };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+         class process { sigchld signull transition noatsecure siginh rlimitinh };
+@@ -83,9 +84,10 @@ domtrans_pattern(openvswitch_t, openvswi
+ #============= openvswitch_t ==============
+ dontaudit openvswitch_t self:capability { sys_admin };
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+-allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+-allow openvswitch_t self:netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+-allow openvswitch_t self:netlink_rdma_socket { setopt bind create getattr nlmsg_relay audit_write read write connect getopt setopt };
++allow openvswitch_t self:lockdown { integrity };
++allow openvswitch_t self:netlink_audit_socket { create read write };
++allow openvswitch_t self:netlink_netfilter_socket { create read write connect getopt setopt getattr };
++allow openvswitch_t self:netlink_rdma_socket { setopt bind create getattr read write connect getopt setopt };
+ allow openvswitch_t self:netlink_socket { setopt getopt create connect getattr write read };
+ allow openvswitch_t self:packet_socket create_socket_perms;
+ 
+---

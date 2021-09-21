@@ -1,0 +1,31 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] rhcos: spc_t and container_var_run_t file/sock file updates
+
+The RHCOS testing uncovered even more issues with selinux.  These
+should be patched with the following enhancements for container_var_run_t
+and spc_t.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2020-03-26 09:22:31.176049022 -0400
++++ b/openvswitch-custom.te	2020-03-26 09:26:16.497323171 -0400
+@@ -143,10 +143,15 @@ optional {
+                  type container_t;
+                  type container_file_t;
+                  type container_var_run_t;
++                 type spc_t;
+          }
+ 
+          allow openvswitch_t container_var_run_t:dir { getattr read open search write remove_name add_name lock };
+-         allow openvswitch_t container_var_run_t:file { map open read write getattr create unlink };
++         allow openvswitch_t container_var_run_t:file { map open read write getattr create unlink append lock rename };
++         allow openvswitch_t container_var_run_t:sock_file { create unlink };
++
++         allow openvswitch_t spc_t:dir { getattr search };
++         allow openvswitch_t spc_t:file { getattr open read };
+ 
+          openvswitch_stream_connect(container_t);
+          manage_files_pattern(openvswitch_t, container_file_t, container_file_t);
+---

@@ -1,0 +1,40 @@
+From d262ad75e4e28c8da969486e465545ee55d973ce Mon Sep 17 00:00:00 2001
+From: Aaron Conole <aconole@redhat.com>
+Date: Fri, 26 Oct 2018 09:32:19 -0400
+Subject: [PATCH 2/2] containers: allow container_t domain to access ovs
+ sockets
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+ openvswitch-custom.te | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/openvswitch-custom.te b/openvswitch-custom.te
+index 39cc61e..655c717 100644
+--- a/openvswitch-custom.te
++++ b/openvswitch-custom.te
+@@ -6,6 +6,7 @@ require {
+         type openvswitch_tmp_t;
+         type openvswitch_var_run_t;
+ 
++        type container_t;
+         type container_var_run_t;
+         type ifconfig_exec_t;
+         type hostname_exec_t;
+@@ -23,6 +24,7 @@ require {
+         class chr_file { write getattr read open ioctl map };
+         class dir { write remove_name add_name lock read getattr search open };
+         class file { write getattr read open execute execute_no_trans create unlink map };
++        class lnk_file { getattr read };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+@@ -61,3 +63,5 @@ allow openvswitch_t vfio_device_t:chr_file { read write open ioctl getattr };
+ allow openvswitch_t zero_device_t:chr_file { read open getattr map };
+ 
+ allow openvswitch_t container_var_run_t:dir write;
++
++openvswitch_stream_connect(container_t);
+-- 
+2.19.1
+

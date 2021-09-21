@@ -1,0 +1,28 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] add missing execute_no_trans
+
+During the backport process, this was missed.
+
+---
+diff -ur a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2019-07-11 09:29:51.615811498 -0400
++++ b/openvswitch-custom.te	2019-07-11 09:35:04.629723311 -0400
+@@ -52,7 +52,7 @@
+         class process { sigchld signull transition noatsecure siginh rlimitinh };
+         class unix_stream_socket { ioctl write getattr read connectto connect setopt getopt sendto accept bind recvfrom acceptfrom };
+ 
+-        class sock_file { create setattr rename link unlink ioctl lock append read write append getattr open };
++        class sock_file { create setattr rename link unlink ioctl lock read write append getattr open };
+         class system { module_load module_request };
+         class tun_socket { relabelfrom relabelto create };
+ }
+@@ -118,7 +118,7 @@
+ allow openvswitch_load_module_t proc_t:file { getattr open read };
+ allow openvswitch_load_module_t self:system { module_load module_request };
+ allow openvswitch_load_module_t self:process { siginh noatsecure rlimitinh siginh };
+-allow openvswitch_load_module_t shell_exec_t:file { map execute read open getattr };
++allow openvswitch_load_module_t shell_exec_t:file { map execute execute_no_trans read open getattr };
+ allow openvswitch_load_module_t sssd_public_t:dir { getattr open read search };
+ allow openvswitch_load_module_t sssd_public_t:file { getattr map open read };
+ allow openvswitch_load_module_t sssd_t:unix_stream_socket connectto;
+---

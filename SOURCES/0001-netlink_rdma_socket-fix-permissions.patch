@@ -1,0 +1,31 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] netlink_rdma_socket: fix permssions
+
+Fix the permissions for netlink_rdma_socket as reported by
+Jean.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2020-03-02 11:48:55.478864010 -0500
++++ b/openvswitch-custom.te	2020-03-02 11:50:09.967711372 -0500
+@@ -47,7 +47,7 @@ require {
+         class lnk_file { getattr read open };
+         class netlink_audit_socket { create nlmsg_relay audit_write read write };
+         class netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+-        class netlink_rdma_socket { setopt bind create };
++        class netlink_rdma_socket { setopt bind create getattr nlmsg_relay audit_write read write connect getopt setopt };
+         class netlink_socket { setopt getopt create connect getattr write read };
+         class packet_socket create_socket_perms;
+         class process { sigchld signull transition noatsecure siginh rlimitinh };
+@@ -73,7 +73,7 @@ domtrans_pattern(openvswitch_t, openvswi
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+ allow openvswitch_t self:netlink_audit_socket { create nlmsg_relay audit_write read write };
+ allow openvswitch_t self:netlink_netfilter_socket { create nlmsg_relay audit_write read write connect getopt setopt getattr };
+-allow openvswitch_t self:netlink_rdma_socket { setopt bind create };
++allow openvswitch_t self:netlink_rdma_socket { setopt bind create getattr nlmsg_relay audit_write read write connect getopt setopt };
+ allow openvswitch_t self:netlink_socket { setopt getopt create connect getattr write read };
+ allow openvswitch_t self:packet_socket create_socket_perms;
+ 
+---
