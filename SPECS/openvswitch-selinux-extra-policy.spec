@@ -22,7 +22,7 @@ Source0: http://aconole.bytheb.org/files/openvswitch-selinux-policy.tar.gz
 
 License: ASL 2.0
 BuildArch: noarch
-Release: 28%{?dist}
+Release: 29%{?dist}
 
 BuildRequires: autoconf automake libtool
 BuildRequires: systemd-units openssl openssl-devel
@@ -59,6 +59,7 @@ Patch101: 0001-netlink_rdma_socket-fix-permissions.patch
 Patch102: 0001-capability-dont-audit-sys_admin.patch
 Patch110: 0001-rhcos-spc-and-file-updates.patch
 Patch120: 0001-ipsec_conf.patch
+Patch130: 0001-tracefs-allow-openvswitch_module_load-to-.patch
 
 %description
 Tailored Open vSwitch SELinux policy for distribution
@@ -106,6 +107,9 @@ fi
 %attr(0644,root,root) %{_datadir}/selinux/packages/%{modulename}.pp
 
 %changelog
+* Thu Feb 10 2022 Aaron Conole <aconole@redhat.com> - 1.0-29
+- Allow ovs debug tracing points to load (#2026664)
+
 * Wed Jan 27 2021 Aaron Conole <aconole@redhat.com> - 1.0-28
 - Revert perf_event workaround (#1906278)
 
