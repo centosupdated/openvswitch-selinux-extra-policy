@@ -1,0 +1,31 @@
+From: Michael Santana <msantana@redhat.com>
+Subject: [PATCH] Change policy to allow OVS to use tmpfs
+Date: Tue, 11 Jun 2024 14:15:10 -0400
+
+Open vSwitch needs to read/write to tmpfs. Normally, this permission is
+enabled by default. To prevent cases where this permission is denied
+we add a policy to explicitly request it for OVS.
+
+Signed-off-by: Michael Santana <msantana@redhat.com>
+---
+--- a/openvswitch-custom.te     2024-06-11 15:25:28.562954431 -0400
++++ b/openvswitch-custom.te     2024-06-11 15:28:38.156969966 -0400
+@@ -8,6 +8,7 @@ require {
+         type openvswitch_rw_t;
+         type openvswitch_tmp_t;
+         type openvswitch_var_run_t;
++        type tmpfs_t;
+ 
+         type bin_t;
+         type etc_t;
+@@ -110,6 +111,7 @@ allow openvswitch_t svirt_image_t:file {
+ allow openvswitch_t svirt_tmpfs_t:file { read write };
+ allow openvswitch_t svirt_tmpfs_t:sock_file { read write append getattr open };
+ allow openvswitch_t svirt_t:unix_stream_socket { connectto read write getattr sendto recvfrom setopt };
++allow openvswitch_t tmpfs_t:file { create open read write };
+ allow openvswitch_t user_tmp_t:file { read write };
+ allow openvswitch_t user_tmp_t:sock_file { read write append getattr open };
+ allow openvswitch_t user_tmp_t:unix_stream_socket { connectto read write getattr sendto recvfrom setopt };
+-- 
+2.43.0
+

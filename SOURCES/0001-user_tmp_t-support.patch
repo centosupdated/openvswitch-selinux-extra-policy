@@ -1,0 +1,35 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] support user_tmp_t labels
+Date: Thu, 15 Jun, 2023 09:26:14 -0400
+
+Recent testing changes have switched to using user_tmp_t files for
+testing vhost sockets with DPDK.  This is also possible to occur
+in host deployed scenarios.  Add support for user_tmp_t for the
+openvswitch_t context.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2023-06-15 09:24:05.539049715 -0400
++++ b/openvswitch-custom.te	2023-06-15 09:25:02.045464006 -0400
+@@ -40,6 +40,7 @@ require {
+         type systemd_unit_file_t;
+         type tracefs_t;
+         type tun_tap_device_t;
++        type user_tmp_t;
+ 
+         type hugetlbfs_t;
+         type svirt_t;
+@@ -109,6 +110,9 @@ allow openvswitch_t svirt_image_t:file {
+ allow openvswitch_t svirt_tmpfs_t:file { read write };
+ allow openvswitch_t svirt_tmpfs_t:sock_file { read write append getattr open };
+ allow openvswitch_t svirt_t:unix_stream_socket { connectto read write getattr sendto recvfrom setopt };
++allow openvswitch_t user_tmp_t:file { read write };
++allow openvswitch_t user_tmp_t:sock_file { read write append getattr open };
++allow openvswitch_t user_tmp_t:unix_stream_socket { connectto read write getattr sendto recvfrom setopt };
+ allow openvswitch_t vfio_device_t:chr_file { read write open ioctl getattr };
+ allow openvswitch_t zero_device_t:chr_file { read open getattr map };
+ 
+-- 
+2.40.1
+

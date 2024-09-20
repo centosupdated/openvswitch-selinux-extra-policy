@@ -1,0 +1,31 @@
+From: Michael Santana <msantana@redhat.com>
+Subject: [PATCH] Remove lockdown references
+
+Lockdown was removed in the latest version of rhel and selinux, so
+update the policy to not make use of it anymore. Without this change
+ovs selinux module fails to load on latest rhel9
+
+Signed-off-by: Michael Santana <msantana@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2022-01-24 11:32:45.345428255 -0500
++++ b/openvswitch-custom.te	2022-01-24 11:32:45.345428255 -0500
+@@ -55,7 +55,6 @@ require {
+         class fifo_file { getattr read write append ioctl lock open };
+         class filesystem getattr;
+         class lnk_file { getattr read open };
+-        class lockdown { integrity };
+         class netlink_audit_socket { create read write };
+         class netlink_netfilter_socket { create read write connect getopt setopt getattr };
+         class netlink_rdma_socket { setopt bind create getattr  read write connect getopt setopt };
+@@ -84,7 +83,6 @@ domtrans_pattern(openvswitch_t, openvswi
+ #============= openvswitch_t ==============
+ dontaudit openvswitch_t self:capability { sys_admin };
+ allow openvswitch_t self:capability { dac_override audit_write net_raw net_broadcast fowner fsetid };
+-allow openvswitch_t self:lockdown { integrity };
+ allow openvswitch_t self:netlink_audit_socket { create read write };
+ allow openvswitch_t self:netlink_netfilter_socket { create read write connect getopt setopt getattr };
+ allow openvswitch_t self:netlink_rdma_socket { setopt bind create getattr read write connect getopt setopt };
+---
+

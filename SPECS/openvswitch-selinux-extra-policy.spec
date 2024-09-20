@@ -12,6 +12,7 @@
 %global selinux_policyver 3.13.1-166.9
 %global moduletype contrib
 %global modulename openvswitch-custom
+%global PP_CMD /usr/libexec/selinux/hll/pp
 
 Name: openvswitch-selinux-extra-policy
 Summary: Open vSwitch Extra SELinux Policy
@@ -22,7 +23,7 @@ Source0: http://aconole.bytheb.org/files/openvswitch-selinux-policy.tar.gz
 
 License: ASL 2.0
 BuildArch: noarch
-Release: 30%{?dist}
+Release: 36%{?dist}
 
 BuildRequires: autoconf automake libtool
 BuildRequires: systemd-units openssl openssl-devel
@@ -61,6 +62,11 @@ Patch110: 0001-rhcos-spc-and-file-updates.patch
 Patch120: 0001-ipsec_conf.patch
 Patch130: 0001-file_insert_watch_into_class_for_macro.patch
 Patch140: 0001-update-with-rhel9-testing.patch
+Patch150: 0001-remove_lockdown.patch
+Patch160: 0001-ovn-add-runtime-context.patch
+Patch170: 0001-tracefs-allow-openvswitch_module_load-to-.patch
+Patch180: 0001-user_tmp_t-support.patch
+Patch190: 0001-allow_read_write_tmpfs.patch
 
 %description
 Tailored Open vSwitch SELinux policy for distribution
@@ -73,9 +79,10 @@ make
 
 %install
 rm -rf $RPM_BUILD_ROOT
+%{PP_CMD} %{modulename}.pp %{modulename}.cil
 install -d %{buildroot}%{_datadir}/selinux/packages
 install -d -p %{buildroot}%{_datadir}/selinux/devel/include/%{moduletype}
-install -m 0644 %{modulename}.pp %{buildroot}%{_datadir}/selinux/packages
+install -m 0644 %{modulename}.cil %{buildroot}%{_datadir}/selinux/packages
 
 %check
 
@@ -85,7 +92,7 @@ if %{_sbindir}/selinuxenabled ; then
 fi
 
 %post
-%{_sbindir}/semodule -N -s %{selinuxtype} -i %{_datadir}/selinux/packages/%{modulename}.pp
+%{_sbindir}/semodule -N -s %{selinuxtype} -i %{_datadir}/selinux/packages/%{modulename}.cil
 if %{_sbindir}/selinuxenabled ; then
     %{_sbindir}/load_policy
 fi
@@ -105,9 +112,27 @@ fi
 
 %files
 %defattr(-,root,root,0755)
-%attr(0644,root,root) %{_datadir}/selinux/packages/%{modulename}.pp
+%attr(0644,root,root) %{_datadir}/selinux/packages/%{modulename}.cil
 
 %changelog
+* Mon Jun 17 2024 Michael Santana <msantana@redhat.com> - 1.0-36
+- Use cil file format for policy
+
+* Tue Jun 11 2024 Michael Santana <msantana@redhat.com> - 1.0-35
+- Allow OVS to use tmpfs (FDP-377)
+
+* Thu Jun 15 2023 Aaron Conole <aconole@redhat.com> - 1.0-34
+- Support user_tmp_t context. (#2051790)
+
+* Tue May 23 2023 Aaron Conole <aconole@redhat.com> - 1.0-33
+- Allow TraceFS files and kernel modules to be loaded (#2186278)
+
+* Tue Oct 11 2022 Aaron Conole <aconole@redhat.com> - 1.0-32
+- Allow OVN contexts (#2100965)
+
+* Mon Jan 24 2022 Michael Santana <msantana@redhat.com> - 1.0-31
+- Remove lockdown usage (#2042911)
+
 * Mon Jun 21 2021 Aaron Conole <aconole@redhat.com> - 1.0-30
 - Update after testing with rhel9 selinux policy
 

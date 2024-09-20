@@ -1,0 +1,29 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] tracefs: allow openvswitch_module_load to access tracefs_t
+
+For debugging.
+
+Signed-off-by: Aaron Conole <aconole@redhat.com>
+---
+
+diff -upr a/openvswitch-custom.te b/openvswitch-custom.te
+--- a/openvswitch-custom.te	2022-02-02 10:55:06.376845429 -0500
++++ b/openvswitch-custom.te	2022-02-02 11:33:48.025800257 -0500
+@@ -38,6 +38,7 @@ require {
+         type sssd_var_lib_t;
+         type sysfs_t;
+         type systemd_unit_file_t;
++        type tracefs_t;
+         type tun_tap_device_t;
+ 
+         type hugetlbfs_t;
+@@ -163,6 +164,8 @@ allow openvswitch_load_module_t sysfs_t:
+ allow openvswitch_load_module_t sysfs_t:file { open read };
+ allow openvswitch_load_module_t sysfs_t:lnk_file { read open };
+ allow openvswitch_load_module_t systemd_unit_file_t:dir getattr;
++allow openvswitch_load_module_t tracefs_t:dir { search getattr open read };
++allow openvswitch_load_module_t tracefs_t:file { map getattr open read };
+ 
+ # no need to grant search permissions for this - and no need to emit
+ # an error, either.
+---

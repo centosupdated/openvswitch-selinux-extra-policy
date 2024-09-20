@@ -1,0 +1,11 @@
+From: Aaron Conole <aconole@redhat.com>
+Subject: [PATCH] ovn: add ovn runtime context settings
+
+---
+diff -ur a/openvswitch-custom.fc b/openvswitch-custom.fc
+--- a/openvswitch-custom.fc	2022-10-11 08:57:57.444494049 -0400
++++ b/openvswitch-custom.fc	2022-10-11 09:03:40.058299747 -0400
+@@ -1 +1,2 @@
+ /usr/share/openvswitch/scripts/ovs-kmod-ctl -- gen_context(system_u:object_r:openvswitch_load_module_exec_t,s0)
++/run/ovn(/.*)?	gen_context(system_u:object_r:openvswitch_var_run_t,s0)
+---
